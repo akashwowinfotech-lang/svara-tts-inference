@@ -4,11 +4,21 @@ import asyncio
 import uuid
 import threading
 import logging
+from dataclasses import dataclass
 from typing import Iterator, AsyncIterator, Optional, Dict, Any
 
 from .constants import END_OF_SPEECH
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass
+class Opening:
+    """The first tokens of one generation, kept so it can be continued exactly."""
+    text: str
+    token_ids: list
+    prompt_token_ids: list
+    finished: bool  # the model ended inside the opening, so there is nothing to continue
 
 
 class VLLMEmbeddedTransport:
@@ -71,12 +81,11 @@ class VLLMEmbeddedTransport:
             )
         return self._engine
 
-    async def astream(self, prompt: str, **gen_kwargs) -> AsyncIterator[str]:
-        """Stream text deltas from the embedded vLLM engine."""
+    @staticmethod
+    def _sampling(gen_kwargs: dict, max_tokens: int):
         from vllm.sampling_params import SamplingParams
-
-        sampling_params = SamplingParams(
-            max_tokens=gen_kwargs.get("max_tokens", 2048),
+        return SamplingParams(
+            max_tokens=max_tokens,
             temperature=gen_kwargs.get("temperature", 0.75),
             top_p=gen_kwargs.get("top_p", 0.9),
             top_k=gen_kwargs.get("top_k", 40),
@@ -84,23 +93,74 @@ class VLLMEmbeddedTransport:
             stop_token_ids=[END_OF_SPEECH],
         )
 
-        request_id = str(uuid.uuid4())
+    async def _generate(self, prompt, sampling, request_id: str, last: list) -> AsyncIterator[str]:
+        """Text deltas of one engine request; `last[0]` keeps its newest output."""
         prev_text = ""
-        completed = False
+        async for request_output in self.engine.generate(prompt, sampling, request_id):
+            last[0] = request_output
+            current_text = request_output.outputs[0].text
+            delta = current_text[len(prev_text):]
+            prev_text = current_text
+            if delta:
+                yield delta
 
+    async def astream(self, prompt: str, **gen_kwargs) -> AsyncIterator[str]:
+        """Stream text deltas from the embedded vLLM engine."""
+        sampling_params = self._sampling(gen_kwargs, gen_kwargs.get("max_tokens", 2048))
+        request_id = str(uuid.uuid4())
+        completed = False
         try:
-            async for request_output in self.engine.generate(
-                prompt, sampling_params, request_id
-            ):
-                current_text = request_output.outputs[0].text
-                delta = current_text[len(prev_text):]
-                prev_text = current_text
-                if delta:
-                    yield delta
+            async for delta in self._generate(prompt, sampling_params, request_id, [None]):
+                yield delta
             completed = True
         finally:
             # Also handles closing a progressive audio consumer between
             # chunks, when the generator receives GeneratorExit.
+            if not completed:
+                await self.engine.abort(request_id)
+
+    async def aopenings(self, prompt: str, count: int, tokens: int, **gen_kwargs) -> list[Opening]:
+        """Sample `count` independent openings of one prompt side by side.
+
+        They are ordinary samples (normal temperature), decoded in the same
+        engine batch, so the wait is about that of one opening. The caller
+        picks one and continues it with `acontinue`.
+        """
+        sampling_params = self._sampling(gen_kwargs, min(tokens, gen_kwargs.get("max_tokens", tokens)))
+        ids = [str(uuid.uuid4()) for _ in range(count)]
+
+        async def one(request_id: str) -> Opening:
+            last = [None]
+            text = "".join([delta async for delta in self._generate(prompt, sampling_params, request_id, last)])
+            output = last[0].outputs[0]
+            return Opening(text, list(output.token_ids), list(last[0].prompt_token_ids),
+                           output.finish_reason != "length")
+
+        tasks = [asyncio.create_task(one(request_id)) for request_id in ids]
+        try:
+            return list(await asyncio.gather(*tasks))
+        except BaseException:
+            for task in tasks:
+                task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+            for request_id in ids:
+                await self.engine.abort(request_id)
+            raise
+
+    async def acontinue(self, opening: Opening, **gen_kwargs) -> AsyncIterator[str]:
+        """Continue a chosen opening from its exact tokens with normal sampling."""
+        remaining = gen_kwargs.get("max_tokens", 2048) - len(opening.token_ids)
+        if opening.finished or remaining < 1:
+            return
+        sampling_params = self._sampling(gen_kwargs, remaining)
+        request_id = str(uuid.uuid4())
+        completed = False
+        try:
+            continuation = {"prompt_token_ids": opening.prompt_token_ids + opening.token_ids}
+            async for delta in self._generate(continuation, sampling_params, request_id, [None]):
+                yield delta
+            completed = True
+        finally:
             if not completed:
                 await self.engine.abort(request_id)
 

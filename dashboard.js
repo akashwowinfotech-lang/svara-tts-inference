@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const LIMITS = {expiry:[1,3650], maxConcurrent:[1,16], rpm:[1,600]};
+const LIMITS = {expiry:[1,3650], maxConcurrent:[1,20], rpm:[1,600]};
 let csrf = '', offset = 0, refreshNumber = 0, currentKeys = [];
 function status(message, kind='info') {
   const box = $('status'); box.textContent = message; box.dataset.kind = kind;
@@ -211,7 +211,7 @@ function renderKeys(keys) {
     const ipCell=row.insertCell(), ipInput=document.createElement('input');
     ipCell.dataset.label='Allowed IPs';ipInput.type='text';ipInput.value=item.allowed_ips.join(', ');ipInput.maxLength=7000;ipInput.disabled=!!item.revoked_at;ipInput.setAttribute('aria-label',`Allowed IPs for ${item.label}`);ipCell.append(ipInput);
     const concurrentCell=row.insertCell(), concurrent=document.createElement('input');
-    concurrentCell.dataset.label='Concurrent';concurrent.type='number';concurrent.min='1';concurrent.max='16';concurrent.step='1';concurrent.value=item.max_concurrent;concurrent.disabled=!!item.revoked_at;concurrent.setAttribute('aria-label',`Concurrent requests for ${item.label}`);concurrentCell.append(concurrent);
+    concurrentCell.dataset.label='Concurrent';concurrent.type='number';concurrent.min='1';concurrent.max=String(LIMITS.maxConcurrent[1]);concurrent.step='1';concurrent.value=item.max_concurrent;concurrent.disabled=!!item.revoked_at;concurrent.setAttribute('aria-label',`Concurrent requests for ${item.label}`);concurrentCell.append(concurrent);
     const rpmCell=row.insertCell(),rpm=document.createElement('input');
     rpmCell.dataset.label='Per minute';rpm.type='number';rpm.min='1';rpm.max='600';rpm.step='1';rpm.value=item.requests_per_minute;rpm.disabled=!!item.revoked_at;rpm.setAttribute('aria-label',`Requests per minute for ${item.label}`);rpmCell.append(rpm);
     const priorityCell=row.insertCell(),priority=document.createElement('select');
@@ -222,7 +222,7 @@ function renderKeys(keys) {
     actions.dataset.label='Actions';actions.className='key-actions';
     save.textContent='Save';save.className='secondary';save.disabled=!!item.revoked_at;
     save.onclick=()=>action(save,async()=>{
-      const data={allowed_ips:ipList(ipInput),max_concurrent:wholeNumber(concurrent,1,16),requests_per_minute:wholeNumber(rpm,1,600),priority:wholeNumber(priority,1,3)};
+      const data={allowed_ips:ipList(ipInput),max_concurrent:wholeNumber(concurrent,...LIMITS.maxConcurrent),requests_per_minute:wholeNumber(rpm,1,600),priority:wholeNumber(priority,1,3)};
       await api(`/admin/api/keys/${item.id}`,{method:'PATCH',body:JSON.stringify(data)});
       await afterSave('Client rules saved.');
     },{'allowed_ips':ipInput,'max_concurrent':concurrent,'requests_per_minute':rpm,'priority':priority});

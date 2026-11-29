@@ -6,7 +6,7 @@ from fastapi import Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
-from api.access import normalize_networks
+from api.access import MAX_KEY_CONCURRENCY, normalize_networks
 
 IPAddress = Annotated[str, StringConstraints(strict=True, strip_whitespace=True, min_length=1, max_length=64)]
 
@@ -17,7 +17,7 @@ class KeyCreate(AdminInput):
     label: str = Field(strict=True, min_length=1, max_length=80)
     allowed_ips: list[IPAddress] = Field(default_factory=list, max_length=100)
     expires_days: int = Field(default=90, strict=True, ge=1, le=3650)
-    max_concurrent: int = Field(default=2, strict=True, ge=1, le=16)
+    max_concurrent: int = Field(default=MAX_KEY_CONCURRENCY, strict=True, ge=1, le=MAX_KEY_CONCURRENCY)
     requests_per_minute: int = Field(default=60, strict=True, ge=1, le=600)
     priority: int = Field(default=2, strict=True, ge=1, le=3)
 
@@ -36,7 +36,7 @@ class KeyCreate(AdminInput):
 
 class KeyUpdate(AdminInput):
     allowed_ips: list[IPAddress] = Field(max_length=100)
-    max_concurrent: int = Field(strict=True, ge=1, le=16)
+    max_concurrent: int = Field(strict=True, ge=1, le=MAX_KEY_CONCURRENCY)
     requests_per_minute: int = Field(strict=True, ge=1, le=600)
     priority: int | None = Field(default=None, strict=True, ge=1, le=3)
 
@@ -63,7 +63,7 @@ FIELD_MESSAGES = {
     "label": "Enter a client name of 1–80 characters.",
     "allowed_ips": "Use at most 100 valid IP addresses or CIDR ranges, one per line.",
     "expires_days": "Enter a whole number from 1 to 3,650.",
-    "max_concurrent": "Enter a whole number from 1 to 16.",
+    "max_concurrent": f"Enter a whole number from 1 to {MAX_KEY_CONCURRENCY}.",
     "requests_per_minute": "Enter a whole number from 1 to 600.",
     "priority": "Choose High, Normal or Low priority.",
     "key_id": "Select a valid client key.",

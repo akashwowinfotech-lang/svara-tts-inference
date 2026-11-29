@@ -5,12 +5,46 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from starlette.requests import Request
+
 from api.access import AccessDenied, AccessStore, ClientKey, RequestLimiter
-from api.admission import ClientWentAway, admit_speech
+from api.admission import ClientWentAway, admit_speech, http_disconnect
+
+try:
+    import uvloop
+except ImportError:
+    uvloop = None
 
 
 def client(name, priority=2, concurrent=1, rpm=100):
     return ClientKey(name, name, [], concurrent, rpm, priority)
+
+
+class HTTPDisconnectTests(unittest.TestCase):
+    @unittest.skipIf(uvloop is None, "uvloop is unavailable")
+    def test_cancelling_http_watcher_on_uvloop_does_not_wait_for_disconnect(self):
+        async def check():
+            receiving = asyncio.Event()
+            disconnected = asyncio.Event()
+
+            async def receive():
+                receiving.set()
+                await disconnected.wait()
+                return {"type": "http.disconnect"}
+
+            request = Request({"type": "http"}, receive=receive)
+            watcher = asyncio.create_task(http_disconnect(request))
+            try:
+                await asyncio.wait_for(receiving.wait(), timeout=1)
+                watcher.cancel()
+                await asyncio.wait({watcher}, timeout=1)
+                self.assertTrue(watcher.cancelled())
+            finally:
+                disconnected.set()
+                await asyncio.gather(watcher, return_exceptions=True)
+
+        with asyncio.Runner(loop_factory=uvloop.new_event_loop) as runner:
+            runner.run(check())
 
 
 class PriorityStoreTests(unittest.TestCase):
@@ -216,3 +250,77 @@ class PriorityQueueTests(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class DrainTests(unittest.IsolatedAsyncioTestCase):
+    async def test_draining_refuses_new_work_but_finishes_active_and_queued(self):
+        limiter = RequestLimiter(1)
+        active, queued = client('active'), client('queued')
+        await limiter.acquire(active)
+        waiting = asyncio.create_task(limiter.acquire(queued))
+        async with asyncio.timeout(1):
+            while not limiter.pending:
+                await asyncio.sleep(0)
+        await limiter.set_draining(True)
+        self.assertFalse(limiter.idle)
+        with self.assertRaises(AccessDenied) as refused:
+            await limiter.acquire(client('new'))
+        self.assertEqual((refused.exception.status_code, refused.exception.retry_after), (503, 60))
+        self.assertEqual(len(limiter.pending), 1)          # refusal did not queue or count
+        self.assertEqual(len(limiter.history['new']), 0)   # and did not use rate limit
+        await limiter.release(active)                      # queued request is still admitted
+        await waiting
+        self.assertFalse(limiter.idle)
+        await limiter.release(queued)
+        self.assertTrue(limiter.idle)
+        await limiter.set_draining(False)
+        await limiter.acquire(client('after'))
+        self.assertEqual(limiter.active_total, 1)
+
+    async def test_status_reports_draining(self):
+        limiter = RequestLimiter(1)
+        self.assertFalse(limiter.status()['draining'])
+        await limiter.set_draining(True)
+        self.assertTrue(limiter.status()['draining'])
+
+
+class DrainControlTests(unittest.TestCase):
+    SECRET = 'k' * 48
+
+    def setUp(self):
+        from fastapi import FastAPI
+        from fastapi.testclient import TestClient
+        from api.drain import router
+        self.directory = tempfile.TemporaryDirectory()
+        app = FastAPI()
+        app.include_router(router)
+        app.state.access = AccessStore(str(Path(self.directory.name) / 'a.sqlite3'), self.SECRET)
+        app.state.limiter = RequestLimiter(2)
+        self.app = app
+        self.http = TestClient(app, client=('127.0.0.1', 50000))
+        self.auth = {'Authorization': f'Bearer {self.SECRET}'}
+
+    def tearDown(self):
+        self.directory.cleanup()
+
+    def test_requires_admin_key(self):
+        self.assertEqual(self.http.get('/internal/drain').status_code, 401)
+        self.assertEqual(self.http.get('/internal/drain', headers={'Authorization': 'Bearer wrong'}).status_code, 401)
+        self.assertEqual(self.http.post('/internal/drain', json={'draining': True}).status_code, 401)
+        self.assertFalse(self.app.state.limiter.draining)
+
+    def test_refuses_proxied_and_remote_callers_even_with_key(self):
+        proxied = self.http.get('/internal/drain', headers={**self.auth, 'X-Real-IP': '203.0.113.9'})
+        self.assertEqual(proxied.status_code, 403)
+        from fastapi.testclient import TestClient
+        remote = TestClient(self.app, client=('203.0.113.9', 50000))
+        self.assertEqual(remote.post('/internal/drain', json={'draining': True}, headers=self.auth).status_code, 403)
+        self.assertFalse(self.app.state.limiter.draining)
+
+    def test_toggle_and_report(self):
+        report = self.http.post('/internal/drain', json={'draining': True}, headers=self.auth).json()
+        self.assertEqual(report, {'draining': True, 'active': 0, 'queued': 0, 'idle': True})
+        self.assertTrue(self.app.state.limiter.draining)
+        report = self.http.post('/internal/drain', json={'draining': False}, headers=self.auth).json()
+        self.assertFalse(report['draining'])
+        self.assertEqual(self.http.post('/internal/drain', json={}, headers=self.auth).status_code, 422)

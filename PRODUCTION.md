@@ -37,9 +37,9 @@ audio bytes, generated audio minutes, duration, and time to first audio. Exact
 minute totals start when audio metering is deployed; older logs have no exact
 audio duration. It never stores submitted text, voice
 references, or generated audio. Reports expire after 30 days by default;
-configure `ACCESS_LOG_RETENTION_DAYS` if needed. `MAX_CONCURRENT_SPEECH=4`
-is the shared HTTP/WebSocket active-stream limit. Two concurrent streams were
-smooth in the 27 October audit; four needed additional client playback buffering.
+configure `ACCESS_LOG_RETENTION_DAYS` if needed. `MAX_CONCURRENT_SPEECH=20`
+is the default shared HTTP/WebSocket active-stream limit. Playback latency at
+that load depends on GPU capacity and client buffering.
 
 ## Client priority and waiting requests
 
@@ -223,3 +223,39 @@ not certify every preset's pronunciation. CPU decoding used about 5.53 seconds
 for 29.70 seconds of audio on this machine. Measurements and sample audio are
 in `quality-checks/streaming-latency-v2/`; the first rollout reports remain
 in `quality-checks/websocket-latency/`. The full regression suite passed 42 tests.
+
+## Restarting without cutting off customers
+
+Run `deploy/safe-restart.sh` (it asks for sudo once) instead of restarting the unit by hand.
+
+1. It switches the service to **draining**: new speech requests get HTTP 503 with
+   `Retry-After: 60` (WebSocket: an error message with `retry_after`). Nothing is queued or
+   counted against rate limits.
+2. Requests already running or waiting in the queue finish normally. It waits until the
+   service has been idle for three consecutive checks (`MAX_WAIT`, default 120 s).
+3. If work is still running at the timeout nothing is restarted and draining is switched off
+   again. `--force` restarts anyway.
+4. It restarts `speech-api.service`, waits for a new process answering `/health`, and checks
+   that draining is off (it always starts off; the flag lives in memory only).
+
+Downtime is the model load, about 25–60 s. It is not zero: that needs a second instance.
+Control endpoint: `GET/POST /internal/drain`, admin key as Bearer token, direct loopback
+connection only (calls through the reverse proxy are refused). It is not in the public API.
+The first restart after this feature is deployed cannot use the script, because the running
+process does not have the endpoint yet: confirm
+`ss -tn state established '( sport = :8088 )'` is empty, then `sudo systemctl restart speech-api.service`.
+
+## Voice continuity for Marathi (Female)
+
+Long Marathi female passages are two or more large generations, and the model lands in one of two
+clearly different voices on about half of all generations (measured: 5 of 10 test paragraphs changed
+voice). For every generation after the first, the service now samples `VOICE_CANDIDATES` (default 4)
+ordinary openings of about 3 seconds side by side, keeps the one closest to the first voice (the same
+voice check used for other voices) and continues it from its exact tokens. Pace, pauses and pronunciation
+are untouched; time to first audio is unchanged (about 1.0 s). In the same test, 1 of 10 paragraphs changed
+voice with 4 candidates, 2 of 10 with 8 (no gain). The log line `Voice candidates: distances [...]` shows each
+choice; `(none matched)` means every candidate differed from the first voice.
+
+`VOICE_CANDIDATES=1` turns it off; a request can set `voice_candidates` (1-8). It applies only to
+Marathi (Female) text long enough for more than one generation and never to reference-voice or
+`temperature: 0` requests. Other voices keep the retry check (`VOICE_MATCH_RETRIES`, `VOICE_MATCH_THRESHOLD`).

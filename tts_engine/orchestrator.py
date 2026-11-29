@@ -308,12 +308,21 @@ class SvaraTTSOrchestrator:
         # the opening one after about 3 s and, if they differ, generated again
         # before any of their audio is sent. Set VOICE_MATCH_RETRIES=0 to disable.
         retries = int(os.getenv('VOICE_MATCH_RETRIES', '2'))
-        # Not used for the long-generation voice: its model draws one of two
-        # voice registers per generation and retries rarely land in the right
-        # one, so the check cost 9-23% more time there without a measurable gain.
+        # The long-generation voice (Marathi female) lands in one of two quite
+        # different voices on about half of all generations, and generating
+        # again one try at a time cost 9-23% more time. For it, several
+        # openings of each later generation are sampled side by side instead
+        # and the one closest to the first voice is continued
+        # (VOICE_CANDIDATES, default 4, or voice_candidates in the request; 1 = off).
+        candidates = gen_kwargs.pop('voice_candidates', None)
+        if candidates is None:
+            candidates = int(os.getenv('VOICE_CANDIDATES', '4'))
+        select_openings = (native_preset and approved_paragraph and candidates > 1 and len(phrases) > 1
+                           and gen_kwargs.get('temperature') != 0)
         matcher = (VoiceMatcher(float(os.getenv('VOICE_MATCH_THRESHOLD', '1.2')), retries)
-                   if native_preset and not approved_paragraph and len(phrases) > 1 and retries > 0
-                   and gen_kwargs.get('temperature') != 0 else None)
+                   if native_preset and len(phrases) > 1 and gen_kwargs.get('temperature') != 0
+                   and (select_openings or (not approved_paragraph and retries > 0)) else None)
+        candidates = candidates if select_openings else 1
 
         packet_bytes = max(4800, int(24000 * (buffer_ms if buffer_ms is not None else 600) / 1000) * 2)
         if progressive:
@@ -327,6 +336,7 @@ class SvaraTTSOrchestrator:
                 source = self._astream_one(
                     phrase, audio_reference=audio_reference, reference_text=reference_text,
                     speaker_id=speaker_id, progressive=True, voice_matcher=matcher,
+                    voice_candidates=candidates,
                     on_initial_pcm=gain.calibrate if gain else None, **gen_kwargs)
                 prepared = prepare_stream(source, speed, steady_volume, normalizer=gain)
                 async with aclosing(prepared):
@@ -347,7 +357,8 @@ class SvaraTTSOrchestrator:
         async def render(phrase: str) -> bytes:
             pcm = b''.join([part async for part in self._astream_one(
                 phrase, audio_reference=audio_reference, reference_text=reference_text,
-                speaker_id=speaker_id, voice_matcher=matcher, **gen_kwargs)])
+                speaker_id=speaker_id, voice_matcher=matcher, voice_candidates=candidates,
+                **gen_kwargs)])
             return await prepare_phrase(pcm, phrase, speed, steady_volume)
 
         pending = asyncio.create_task(render(phrases[0]))
@@ -374,6 +385,7 @@ class SvaraTTSOrchestrator:
                            progressive: bool = False,
                            on_initial_pcm: Optional[Callable[[bytes], None]] = None,
                            voice_matcher: Optional[VoiceMatcher] = None,
+                           voice_candidates: int = 1,
                            **gen_kwargs) -> AsyncIterator[bytes]:
         selected_speaker = speaker_id or self.speaker_id
         prompt = svara_text_to_tokens(
@@ -392,15 +404,17 @@ class SvaraTTSOrchestrator:
         # The first phrase defines the request's voice; later ones are judged
         # against it and may be generated again.
         defines_voice = matcher is not None and matcher.reference is None
-        attempts = 1 + (matcher.retries if matcher is not None and not defines_voice else 0)
+        select = matcher is not None and not defines_voice and voice_candidates > 1
+        attempts = 1 + (matcher.retries if matcher is not None and not defines_voice and not select else 0)
         heard = bytearray()
         for attempt in range(attempts):
             last_attempt = attempt == attempts - 1
             parser = SvaraFrameParser()
             decoder = StreamingSNACDecoder(self.codec, on_initial_pcm) if progressive else None
-            judged = matcher is None or defines_voice
+            judged = matcher is None or defines_voice or select
             different = False
-            source = self.transport.astream(prompt, **options)
+            source = (self._select_opening(prompt, options, matcher, voice_candidates) if select
+                      else self.transport.astream(prompt, **options))
             async with aclosing(source):
                 async for token_text in source:
                     parser.feed_text(token_text)
@@ -446,6 +460,33 @@ class SvaraTTSOrchestrator:
                 matcher.adopt(pcm)
                 matcher.replace = False
             yield pcm
+
+    async def _select_opening(self, prompt: str, options: dict, matcher: VoiceMatcher,
+                              count: int) -> AsyncIterator[str]:
+        """Sample `count` openings side by side and continue the one nearest the request's voice.
+
+        Each opening is an ordinary sample, so the chosen one sounds as natural
+        as any single generation; only the voice draw is selected. Nothing is
+        sent to the client until one is chosen.
+        """
+        openings = await self.transport.aopenings(prompt, count, CHECK_FRAMES * 7, **options)
+        parsed = []
+        for opening in openings:
+            parser = SvaraFrameParser()
+            parser.feed_text(opening.text)
+            parsed.append(parser.codes)
+        pcms = await asyncio.gather(*[asyncio.to_thread(self.codec.decode_codes, list(codes[:CHECK_FRAMES * 7]))
+                                      for codes in parsed])
+        distances = [matcher.distance(pcm) if pcm else None for pcm in pcms]
+        scores = [0. if distance is None else distance for distance in distances]
+        best = min(range(len(openings)), key=scores.__getitem__)
+        logger.info('Voice candidates: distances [%s], using %d%s',
+                    ', '.join('n/a' if d is None else f'{d:.2f}' for d in distances), best + 1,
+                    '' if scores[best] <= matcher.threshold else ' (none matched)')
+        yield openings[best].text
+        async with aclosing(self.transport.acontinue(openings[best], **options)) as rest:
+            async for token_text in rest:
+                yield token_text
 
     async def _voice_differs(self, matcher: VoiceMatcher, codes: List[int], text: str,
                              attempt: int, last_attempt: bool) -> bool:

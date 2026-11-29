@@ -17,6 +17,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 
+MAX_KEY_CONCURRENCY = 20
+
+
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -58,9 +61,10 @@ def client_ip(connection) -> str:
 
 
 class AccessDenied(Exception):
-    def __init__(self, message: str, status_code: int = 403):
+    def __init__(self, message: str, status_code: int = 403, retry_after: int | None = None):
         self.message = message
         self.status_code = status_code
+        self.retry_after = retry_after
         super().__init__(message)
 
 
@@ -132,6 +136,14 @@ class AccessStore:
             if "priority" not in key_columns:
                 db.execute("ALTER TABLE client_keys ADD COLUMN priority INTEGER NOT NULL DEFAULT 2 CHECK(priority BETWEEN 1 AND 3)")
             db.execute("INSERT OR IGNORE INTO settings(name,value) VALUES('allowed_ips','[]')")
+            migration = db.execute(
+                "INSERT OR IGNORE INTO settings(name,value) VALUES('key_concurrency_20_migrated','1')"
+            )
+            if migration.rowcount:
+                db.execute(
+                    "UPDATE client_keys SET max_concurrent=? WHERE max_concurrent=16 AND revoked_at IS NULL",
+                    (MAX_KEY_CONCURRENCY,),
+                )
         os.chmod(self.db_path, 0o600)
 
     def check_admin(self, raw_secret: str, address: str) -> None:
@@ -148,7 +160,7 @@ class AccessStore:
             raise ValueError("Label must contain 1–80 characters")
         if not 1 <= expires_days <= 3650:
             raise ValueError("Expiry must be 1–3650 days")
-        if not 1 <= max_concurrent <= 16 or not 1 <= requests_per_minute <= 600:
+        if not 1 <= max_concurrent <= MAX_KEY_CONCURRENCY or not 1 <= requests_per_minute <= 600:
             raise ValueError("Invalid request limits")
         if type(priority) is not int or priority not in (1, 2, 3):
             raise ValueError("Choose High, Normal or Low priority")
@@ -173,7 +185,7 @@ class AccessStore:
 
     def update_key(self, key_id: str, allowed_ips: list[str], max_concurrent: int,
                    requests_per_minute: int, priority: int | None = None) -> bool:
-        if not 1 <= max_concurrent <= 16 or not 1 <= requests_per_minute <= 600:
+        if not 1 <= max_concurrent <= MAX_KEY_CONCURRENCY or not 1 <= requests_per_minute <= 600:
             raise ValueError("Invalid request limits")
         if priority is not None and (type(priority) is not int or priority not in (1, 2, 3)):
             raise ValueError("Choose High, Normal or Low priority")
@@ -338,7 +350,7 @@ class _WaitingRequest:
 class RequestLimiter:
     """Shared HTTP/WS admission queue; active streams are never preempted."""
 
-    def __init__(self, global_concurrent: int = 4, max_queue: int = 64,
+    def __init__(self, global_concurrent: int = MAX_KEY_CONCURRENCY, max_queue: int = 64,
                  wait_timeout: float = 30, per_key_queue: int = 8,
                  aging_seconds: float = 10):
         if (global_concurrent < 1 or max_queue < 0 or wait_timeout <= 0
@@ -355,9 +367,20 @@ class RequestLimiter:
         self.lock = asyncio.Lock()
         self.pending: list[_WaitingRequest] = []
         self._sequence = 0
+        self.draining = False
+
+    @property
+    def idle(self) -> bool:
+        return self.active_total == 0 and not self.pending
+
+    async def set_draining(self, enabled: bool) -> None:
+        """Refuse new speech while work already admitted or queued finishes."""
+        async with self.lock:
+            self.draining = enabled
 
     def status(self) -> dict:
         return {"queued_speech": len(self.pending), "queue_limit": self.max_queue,
+                "draining": self.draining,
                 "queue_wait_seconds": self.wait_timeout,
                 "queued_by_priority": {name: sum(item.key.priority == priority for item in self.pending)
                                        for priority, name in ((1, "high"), (2, "normal"), (3, "low"))}}
@@ -386,6 +409,8 @@ class RequestLimiter:
 
     async def acquire(self, key: ClientKey):
         async with self.lock:
+            if self.draining:
+                raise AccessDenied("Service is restarting; try again in about a minute", 503, retry_after=60)
             now = time.monotonic()
             recent = self.history[key.id]
             while recent and recent[0] < now - 60:

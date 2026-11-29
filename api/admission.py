@@ -11,8 +11,9 @@ class ClientWentAway(Exception):
 
 
 async def http_disconnect(request):
-    while not await request.is_disconnected():
-        await asyncio.sleep(.1)
+    """Watch for disconnect after FastAPI has parsed the request body."""
+    while (await request.receive())['type'] != 'http.disconnect':
+        pass
 
 
 async def websocket_disconnect(websocket):

@@ -54,7 +54,8 @@ from tts_engine.transports import VLLMEmbeddedTransport
 from tts_engine.utils import load_audio_from_bytes
 from tts_engine.codec import SNACCodec
 from api.models import VoiceResponse, VoicesResponse, OpenAISpeechRequest
-from api.access import AccessDenied, AccessStore, ClientKey, RequestLimiter, client_ip
+from api.access import MAX_KEY_CONCURRENCY, AccessDenied, AccessStore, ClientKey, RequestLimiter, client_ip
+from api.drain import router as drain_router
 from api.admission import ClientWentAway, admit_speech, http_disconnect, websocket_disconnect
 from api.admin_auth import AdminAuth, COOKIE_NAME, SESSION_HOURS
 from api.dashboard_validation import (KeyCreate, KeyUpdate, AllowlistUpdate, AdminLoginRequest,
@@ -102,7 +103,7 @@ async def lifespan(app: FastAPI):
     app.state.admin_auth = AdminAuth(os.getenv("ACCESS_DB_PATH", ".data/access.sqlite3"),
                                      os.getenv("ADMIN_LOGIN_FILE", ".secrets/admin-login.json"))
     app.state.limiter = RequestLimiter(
-        int(os.getenv("MAX_CONCURRENT_SPEECH", "4")),
+        int(os.getenv("MAX_CONCURRENT_SPEECH", str(MAX_KEY_CONCURRENCY))),
         max_queue=int(os.getenv("MAX_QUEUED_SPEECH", "64")),
         wait_timeout=float(os.getenv("SPEECH_QUEUE_TIMEOUT", "30")),
         per_key_queue=int(os.getenv("MAX_QUEUED_SPEECH_PER_KEY", "8")),
@@ -431,6 +432,9 @@ async def admin_set_allowlist(data: AllowlistUpdate, store: AccessStore = Depend
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from None
 
+app.include_router(drain_router)
+
+
 @app.get("/health")
 async def health_check():
     """Health check endpoint for container orchestration."""
@@ -501,7 +505,7 @@ async def websocket_speech(websocket: WebSocket):
         gen_kwargs = {name: value for name, value in {
             "temperature": req.temperature, "top_p": req.top_p,
             "top_k": req.top_k, "repetition_penalty": req.repetition_penalty,
-            "max_tokens": req.max_tokens,
+            "max_tokens": req.max_tokens, "voice_candidates": req.voice_candidates,
         }.items() if value is not None}
         await websocket.send_json({
             "type": "start", "format": "pcm_s16le", "sample_rate": 24000,
@@ -524,7 +528,8 @@ async def websocket_speech(websocket: WebSocket):
         await websocket.close()
     except AccessDenied as exc:
         status, error_code = "denied", str(exc.status_code)
-        await websocket.send_json({"type": "error", "message": exc.message})
+        await websocket.send_json({"type": "error", "message": exc.message,
+                                   **({"retry_after": exc.retry_after} if exc.retry_after else {})})
         await websocket.close(code=1008)
     except (ValidationError, ValueError):
         status, error_code = "invalid", "400"
@@ -608,6 +613,8 @@ async def build_audio_stream(req: OpenAISpeechRequest, usage_counter: dict | Non
         gen_kwargs["repetition_penalty"] = req.repetition_penalty
     if req.max_tokens is not None:
         gen_kwargs["max_tokens"] = req.max_tokens
+    if req.voice_candidates is not None:
+        gen_kwargs["voice_candidates"] = req.voice_candidates
 
     # Map format to media type
     format_media_types = {
@@ -671,7 +678,8 @@ async def openai_speech(request: Request, req: OpenAISpeechRequest,
         store.log_request(key=key, address=address, transport="http", route="/v1/audio/speech",
                           voice=req.voice, status="denied", duration_ms=int((time.perf_counter() - started) * 1000),
                           error_code=str(exc.status_code))
-        raise HTTPException(exc.status_code, exc.message) from None
+        raise HTTPException(exc.status_code, exc.message,
+                            headers={"Retry-After": str(exc.retry_after)} if exc.retry_after else None) from None
 
     try:
         usage_counter = {'seconds': 0.0}

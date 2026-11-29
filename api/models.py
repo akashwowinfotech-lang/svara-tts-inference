@@ -51,6 +51,7 @@ class OpenAISpeechRequest(BaseModel):
     top_p: Optional[float] = Field(None, ge=0.0, le=1.0, description="Nucleus sampling probability (default: 0.9)")
     top_k: Optional[int] = Field(None, ge=-1, description="Top-k sampling (default: 40)")
     repetition_penalty: Optional[float] = Field(None, ge=1.0, le=2.0, description="Repetition penalty (default: 1.1)")
+    voice_candidates: Optional[int] = Field(None, ge=1, le=8, description="Advanced: for long Marathi (Female) passages, sample this many openings of each later generation side by side and keep the one closest to the first voice (1 = off; the server default is 4)")
     max_tokens: Optional[int] = Field(None, ge=1, le=4096, description="Maximum generated tokens per passage (default: up to 4096 for Marathi female; 2048 for other presets)")
     chunk_size: Optional[int] = Field(None, ge=50, le=1000, description="Max characters per generation (default: 1000 for Marathi female; 200 for other presets; also context bounded)")
     buffer_ms: Optional[int] = Field(None, ge=0, le=5000, description="PCM packet size in milliseconds (default: 600, minimum: 100); streaming endpoints decode audio progressively")

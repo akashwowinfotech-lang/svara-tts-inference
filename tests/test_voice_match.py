@@ -115,13 +115,14 @@ class RetryTests(unittest.IsolatedAsyncioTestCase):
         await self.run_stream(core, temperature=0)
         self.assertEqual(core.transport.calls, 2)
 
-    async def test_the_long_generation_voice_is_not_checked(self):
+    async def test_the_long_generation_voice_gets_no_retry_check_when_selection_is_off(self):
         core = build(['dark', 'bright'])
         core.speaker_id = 'Marathi (Female)'
         core.max_paragraph_chars = 1000
         with patch('tts_engine.orchestrator.svara_text_to_tokens', return_value='prompt'):
             [part async for part in core.astream(
-                TEXT, chunk_size=30, speaker_id='Marathi (Female)', steady_volume=False)]
+                TEXT, chunk_size=30, speaker_id='Marathi (Female)', steady_volume=False,
+                voice_candidates=1)]
         self.assertEqual(core.transport.calls, 2)
 
     async def test_a_single_phrase_or_reference_voice_is_never_checked(self):

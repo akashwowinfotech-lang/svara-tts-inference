@@ -40,7 +40,7 @@ services:
       - ADMIN_LOGIN_FILE=/app/.secrets/admin-login.json
       - ACCESS_DB_PATH=/app/.data/access.sqlite3
       - TRUSTED_PROXY_IPS=${TRUSTED_PROXY_IPS:-}
-      - MAX_CONCURRENT_SPEECH=${MAX_CONCURRENT_SPEECH:-4}
+      - MAX_CONCURRENT_SPEECH=${MAX_CONCURRENT_SPEECH:-20}
       - SNAC_DEVICE=${SNAC_DEVICE:-cpu}
       - SNAC_WINDOW_SIZE=${SNAC_WINDOW_SIZE:-28}
       - SNAC_COMPILE=${SNAC_COMPILE:-true}
