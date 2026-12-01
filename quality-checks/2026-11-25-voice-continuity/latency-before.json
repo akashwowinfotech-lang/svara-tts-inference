@@ -1,0 +1,122 @@
+{
+ "en_female/http": {
+  "first_s": 12.55,
+  "total_s": 12.55,
+  "audio_s": 20.7
+ },
+ "en_female/http-stream": {
+  "first_s": 1.01,
+  "total_s": 10.89,
+  "audio_s": 21.5
+ },
+ "en_female/ws": {
+  "first_s": 1.01,
+  "total_s": 10.36,
+  "audio_s": 20.5
+ },
+ "hi_male/http": {
+  "first_s": 12.18,
+  "total_s": 12.18,
+  "audio_s": 19.9
+ },
+ "hi_male/http-stream": {
+  "first_s": 1.01,
+  "total_s": 10.74,
+  "audio_s": 21.2
+ },
+ "hi_male/ws": {
+  "first_s": 1.01,
+  "total_s": 10.2,
+  "audio_s": 20.0
+ },
+ "mr_female/http": {
+  "first_s": 16.24,
+  "total_s": 16.25,
+  "audio_s": 25.9
+ },
+ "mr_female/http-stream": {
+  "first_s": 1.03,
+  "total_s": 15.14,
+  "audio_s": 28.7
+ },
+ "mr_female/ws": {
+  "first_s": 1.02,
+  "total_s": 13.03,
+  "audio_s": 25.0
+ },
+ "mr_male/http": {
+  "first_s": 12.07,
+  "total_s": 12.07,
+  "audio_s": 19.8
+ },
+ "mr_male/http-stream": {
+  "first_s": 1.02,
+  "total_s": 9.64,
+  "audio_s": 19.1
+ },
+ "mr_male/ws": {
+  "first_s": 1.02,
+  "total_s": 9.71,
+  "audio_s": 19.2
+ },
+ "hi_female/http": {
+  "first_s": 13.25,
+  "total_s": 13.25,
+  "audio_s": 21.5
+ },
+ "hi_female/http-stream": {
+  "first_s": 1.02,
+  "total_s": 11.53,
+  "audio_s": 22.5
+ },
+ "hi_female/ws": {
+  "first_s": 1.02,
+  "total_s": 11.28,
+  "audio_s": 22.3
+ },
+ "en_male/http": {
+  "first_s": 10.96,
+  "total_s": 10.96,
+  "audio_s": 18.3
+ },
+ "en_male/http-stream": {
+  "first_s": 1.02,
+  "total_s": 9.9,
+  "audio_s": 19.3
+ },
+ "en_male/ws": {
+  "first_s": 1.01,
+  "total_s": 9.63,
+  "audio_s": 19.1
+ },
+ "ta_female/http": {
+  "first_s": 16.86,
+  "total_s": 16.86,
+  "audio_s": 27.6
+ },
+ "ta_female/http-stream": {
+  "first_s": 1.01,
+  "total_s": 13.84,
+  "audio_s": 27.4
+ },
+ "ta_female/ws": {
+  "first_s": 1.02,
+  "total_s": 13.84,
+  "audio_s": 27.4
+ },
+ "bn_male/http": {
+  "first_s": 15.73,
+  "total_s": 15.73,
+  "audio_s": 25.5
+ },
+ "bn_male/http-stream": {
+  "first_s": 1.01,
+  "total_s": 13.14,
+  "audio_s": 25.9
+ },
+ "bn_male/ws": {
+  "first_s": 1.03,
+  "total_s": 13.43,
+  "audio_s": 25.9
+ }
+}

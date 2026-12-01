@@ -1,0 +1,38 @@
+{
+ "hi_female": {
+  "off": {
+   "first_med": 1.021,
+   "total_med": 2.77,
+   "audio_s_med": 5.3
+  },
+  "on": {
+   "first_med": 0.979,
+   "total_med": 3.33,
+   "audio_s_med": 6.7
+  }
+ },
+ "mr_female": {
+  "off": {
+   "first_med": 1.002,
+   "total_med": 2.59,
+   "audio_s_med": 5.1
+  },
+  "on": {
+   "first_med": 0.982,
+   "total_med": 2.73,
+   "audio_s_med": 5.4
+  }
+ },
+ "en_male": {
+  "off": {
+   "first_med": 1.011,
+   "total_med": 3.42,
+   "audio_s_med": 6.5
+  },
+  "on": {
+   "first_med": 0.98,
+   "total_med": 3.32,
+   "audio_s_med": 6.6
+  }
+ }
+}

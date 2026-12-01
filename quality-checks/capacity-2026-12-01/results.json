@@ -1,0 +1,1072 @@
+[
+  {
+    "label": "TTS WSS / 1",
+    "requests": 1,
+    "success": 1,
+    "errors": [],
+    "wall_s": 2.996,
+    "results": [
+      {
+        "ok": true,
+        "first_s": 1.068,
+        "total_s": 2.551,
+        "audio_s": 4.779,
+        "underrun_s": 0
+      }
+    ],
+    "first_s": {
+      "p50": 1.068,
+      "max": 1.068,
+      "p95": 1.068
+    },
+    "total_s": {
+      "p50": 2.551,
+      "max": 2.551,
+      "p95": 2.551
+    },
+    "underrun_s": {
+      "p50": 0,
+      "max": 0,
+      "p95": 0
+    },
+    "health_probes": [
+      {
+        "seconds": 0.011,
+        "ok": true
+      },
+      {
+        "seconds": 0.003,
+        "ok": true
+      },
+      {
+        "seconds": 0.004,
+        "ok": true
+      },
+      {
+        "seconds": 0.001,
+        "ok": true
+      },
+      {
+        "seconds": 0.001,
+        "ok": true
+      },
+      {
+        "seconds": 0.002,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "label": "TTS WSS / 4",
+    "requests": 4,
+    "success": 4,
+    "errors": [],
+    "wall_s": 5.015,
+    "results": [
+      {
+        "ok": true,
+        "first_s": 1.918,
+        "total_s": 4.368,
+        "audio_s": 4.352,
+        "underrun_s": 0
+      },
+      {
+        "ok": true,
+        "first_s": 1.951,
+        "total_s": 4.368,
+        "audio_s": 4.352,
+        "underrun_s": 0
+      },
+      {
+        "ok": true,
+        "first_s": 1.924,
+        "total_s": 4.59,
+        "audio_s": 4.523,
+        "underrun_s": 0
+      },
+      {
+        "ok": true,
+        "first_s": 1.948,
+        "total_s": 4.646,
+        "audio_s": 4.608,
+        "underrun_s": 0
+      }
+    ],
+    "first_s": {
+      "p50": 1.936,
+      "max": 1.951,
+      "p95": 1.951
+    },
+    "total_s": {
+      "p50": 4.479,
+      "max": 4.646,
+      "p95": 4.646
+    },
+    "underrun_s": {
+      "p50": 0.0,
+      "max": 0,
+      "p95": 0
+    },
+    "health_probes": [
+      {
+        "seconds": 0.001,
+        "ok": true
+      },
+      {
+        "seconds": 0.002,
+        "ok": true
+      },
+      {
+        "seconds": 0.001,
+        "ok": true
+      },
+      {
+        "seconds": 0.013,
+        "ok": true
+      },
+      {
+        "seconds": 0.002,
+        "ok": true
+      },
+      {
+        "seconds": 0.001,
+        "ok": true
+      },
+      {
+        "seconds": 0.007,
+        "ok": true
+      },
+      {
+        "seconds": 0.008,
+        "ok": true
+      },
+      {
+        "seconds": 0.004,
+        "ok": true
+      },
+      {
+        "seconds": 0.008,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "label": "TTS WSS / 8",
+    "requests": 8,
+    "success": 8,
+    "errors": [],
+    "wall_s": 9.176,
+    "results": [
+      {
+        "ok": true,
+        "first_s": 3.079,
+        "total_s": 8.55,
+        "audio_s": 4.608,
+        "underrun_s": 1.847
+      },
+      {
+        "ok": true,
+        "first_s": 3.09,
+        "total_s": 8.795,
+        "audio_s": 4.693,
+        "underrun_s": 2.09
+      },
+      {
+        "ok": true,
+        "first_s": 3.064,
+        "total_s": 7.557,
+        "audio_s": 4.523,
+        "underrun_s": 1.418
+      },
+      {
+        "ok": true,
+        "first_s": 3.103,
+        "total_s": 9.02,
+        "audio_s": 4.949,
+        "underrun_s": 2.153
+      },
+      {
+        "ok": true,
+        "first_s": 3.106,
+        "total_s": 7.556,
+        "audio_s": 4.523,
+        "underrun_s": 1.242
+      },
+      {
+        "ok": true,
+        "first_s": 3.104,
+        "total_s": 8.551,
+        "audio_s": 4.608,
+        "underrun_s": 1.838
+      },
+      {
+        "ok": true,
+        "first_s": 3.104,
+        "total_s": 9.02,
+        "audio_s": 4.779,
+        "underrun_s": 2.15
+      },
+      {
+        "ok": true,
+        "first_s": 3.107,
+        "total_s": 8.491,
+        "audio_s": 4.608,
+        "underrun_s": 1.756
+      }
+    ],
+    "first_s": {
+      "p50": 3.104,
+      "max": 3.107,
+      "p95": 3.107
+    },
+    "total_s": {
+      "p50": 8.55,
+      "max": 9.02,
+      "p95": 9.02
+    },
+    "underrun_s": {
+      "p50": 1.843,
+      "max": 2.153,
+      "p95": 2.153
+    },
+    "health_probes": [
+      {
+        "seconds": 0.002,
+        "ok": true
+      },
+      {
+        "seconds": 0.001,
+        "ok": true
+      },
+      {
+        "seconds": 0.001,
+        "ok": true
+      },
+      {
+        "seconds": 0.007,
+        "ok": true
+      },
+      {
+        "seconds": 0.014,
+        "ok": true
+      },
+      {
+        "seconds": 0.01,
+        "ok": true
+      },
+      {
+        "seconds": 0.006,
+        "ok": true
+      },
+      {
+        "seconds": 0.001,
+        "ok": true
+      },
+      {
+        "seconds": 0.017,
+        "ok": true
+      },
+      {
+        "seconds": 0.014,
+        "ok": true
+      },
+      {
+        "seconds": 0.005,
+        "ok": true
+      },
+      {
+        "seconds": 0.049,
+        "ok": true
+      },
+      {
+        "seconds": 0.016,
+        "ok": true
+      },
+      {
+        "seconds": 0.006,
+        "ok": true
+      },
+      {
+        "seconds": 0.016,
+        "ok": true
+      },
+      {
+        "seconds": 0.011,
+        "ok": true
+      },
+      {
+        "seconds": 0.014,
+        "ok": true
+      },
+      {
+        "seconds": 0.008,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "label": "TTS WSS / 16",
+    "requests": 16,
+    "success": 16,
+    "errors": [],
+    "wall_s": 17.691,
+    "results": [
+      {
+        "ok": true,
+        "first_s": 4.55,
+        "total_s": 15.633,
+        "audio_s": 4.693,
+        "underrun_s": 7.454
+      },
+      {
+        "ok": true,
+        "first_s": 5.418,
+        "total_s": 12.714,
+        "audio_s": 4.437,
+        "underrun_s": 4.084
+      },
+      {
+        "ok": true,
+        "first_s": 5.457,
+        "total_s": 11.851,
+        "audio_s": 4.267,
+        "underrun_s": 3.945
+      },
+      {
+        "ok": true,
+        "first_s": 5.071,
+        "total_s": 17.464,
+        "audio_s": 4.779,
+        "underrun_s": 7.747
+      },
+      {
+        "ok": true,
+        "first_s": 5.277,
+        "total_s": 17.528,
+        "audio_s": 4.779,
+        "underrun_s": 7.473
+      },
+      {
+        "ok": true,
+        "first_s": 5.233,
+        "total_s": 17.586,
+        "audio_s": 4.864,
+        "underrun_s": 7.541
+      },
+      {
+        "ok": true,
+        "first_s": 5.459,
+        "total_s": 13.758,
+        "audio_s": 4.523,
+        "underrun_s": 4.682
+      },
+      {
+        "ok": true,
+        "first_s": 5.437,
+        "total_s": 17.588,
+        "audio_s": 5.12,
+        "underrun_s": 7.353
+      },
+      {
+        "ok": true,
+        "first_s": 4.825,
+        "total_s": 16.741,
+        "audio_s": 4.779,
+        "underrun_s": 7.882
+      },
+      {
+        "ok": true,
+        "first_s": 5.458,
+        "total_s": 11.799,
+        "audio_s": 4.267,
+        "underrun_s": 4.155
+      },
+      {
+        "ok": true,
+        "first_s": 5.445,
+        "total_s": 17.447,
+        "audio_s": 4.949,
+        "underrun_s": 7.242
+      },
+      {
+        "ok": true,
+        "first_s": 5.311,
+        "total_s": 17.548,
+        "audio_s": 4.864,
+        "underrun_s": 7.434
+      },
+      {
+        "ok": true,
+        "first_s": 5.334,
+        "total_s": 15.335,
+        "audio_s": 4.608,
+        "underrun_s": 6.381
+      },
+      {
+        "ok": true,
+        "first_s": 5.46,
+        "total_s": 15.187,
+        "audio_s": 4.608,
+        "underrun_s": 6.098
+      },
+      {
+        "ok": true,
+        "first_s": 5.331,
+        "total_s": 13.707,
+        "audio_s": 4.523,
+        "underrun_s": 4.743
+      },
+      {
+        "ok": true,
+        "first_s": 5.213,
+        "total_s": 17.584,
+        "audio_s": 4.949,
+        "underrun_s": 7.535
+      }
+    ],
+    "first_s": {
+      "p50": 5.332,
+      "max": 5.46,
+      "p95": 5.46
+    },
+    "total_s": {
+      "p50": 16.187,
+      "max": 17.588,
+      "p95": 17.588
+    },
+    "underrun_s": {
+      "p50": 7.297,
+      "max": 7.882,
+      "p95": 7.882
+    },
+    "health_probes": [
+      {
+        "seconds": 0.002,
+        "ok": true
+      },
+      {
+        "seconds": 0.001,
+        "ok": true
+      },
+      {
+        "seconds": 0.002,
+        "ok": true
+      },
+      {
+        "seconds": 0.01,
+        "ok": true
+      },
+      {
+        "seconds": 0.021,
+        "ok": true
+      },
+      {
+        "seconds": 0.015,
+        "ok": true
+      },
+      {
+        "seconds": 0.04,
+        "ok": true
+      },
+      {
+        "seconds": 0.02,
+        "ok": true
+      },
+      {
+        "seconds": 0.024,
+        "ok": true
+      },
+      {
+        "seconds": 0.006,
+        "ok": true
+      },
+      {
+        "seconds": 0.038,
+        "ok": true
+      },
+      {
+        "seconds": 0.002,
+        "ok": true
+      },
+      {
+        "seconds": 0.014,
+        "ok": true
+      },
+      {
+        "seconds": 0.014,
+        "ok": true
+      },
+      {
+        "seconds": 0.016,
+        "ok": true
+      },
+      {
+        "seconds": 0.015,
+        "ok": true
+      },
+      {
+        "seconds": 0.047,
+        "ok": true
+      },
+      {
+        "seconds": 0.036,
+        "ok": true
+      },
+      {
+        "seconds": 0.009,
+        "ok": true
+      },
+      {
+        "seconds": 0.028,
+        "ok": true
+      },
+      {
+        "seconds": 0.038,
+        "ok": true
+      },
+      {
+        "seconds": 0.025,
+        "ok": true
+      },
+      {
+        "seconds": 0.02,
+        "ok": true
+      },
+      {
+        "seconds": 0.004,
+        "ok": true
+      },
+      {
+        "seconds": 0.013,
+        "ok": true
+      },
+      {
+        "seconds": 0.018,
+        "ok": true
+      },
+      {
+        "seconds": 0.013,
+        "ok": true
+      },
+      {
+        "seconds": 0.033,
+        "ok": true
+      },
+      {
+        "seconds": 0.035,
+        "ok": true
+      },
+      {
+        "seconds": 0.025,
+        "ok": true
+      },
+      {
+        "seconds": 0.041,
+        "ok": true
+      },
+      {
+        "seconds": 0.031,
+        "ok": true
+      },
+      {
+        "seconds": 0.006,
+        "ok": true
+      },
+      {
+        "seconds": 0.022,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "label": "STT HTTP / 1",
+    "requests": 1,
+    "success": 1,
+    "errors": [],
+    "wall_s": 0.46,
+    "results": [
+      {
+        "ok": true,
+        "status": 200,
+        "total_s": 0.399,
+        "server_s": 0.362,
+        "audio_s": 5.035,
+        "text": "<en-in> Hello welcome to Ganas Please tell me how I can help you today",
+        "disallowed": false
+      }
+    ],
+    "total_s": {
+      "p50": 0.399,
+      "max": 0.399,
+      "p95": 0.399
+    },
+    "health_probes": [
+      {
+        "seconds": 0.002,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "label": "STT HTTP / 4",
+    "requests": 4,
+    "success": 4,
+    "errors": [],
+    "wall_s": 0.962,
+    "results": [
+      {
+        "ok": true,
+        "status": 200,
+        "total_s": 0.503,
+        "server_s": 0.436,
+        "audio_s": 5.035,
+        "text": "<en-in> Hello welcome to Ganas Please tell me how I can help you today",
+        "disallowed": false
+      },
+      {
+        "ok": true,
+        "status": 200,
+        "total_s": 0.494,
+        "server_s": 0.436,
+        "audio_s": 5.035,
+        "text": "<en-in> Hello welcome to Ganas Please tell me how I can help you today",
+        "disallowed": false
+      },
+      {
+        "ok": true,
+        "status": 200,
+        "total_s": 0.918,
+        "server_s": 0.868,
+        "audio_s": 5.035,
+        "text": "<en-in> Hello welcome to Ganas Please tell me how I can help you today",
+        "disallowed": false
+      },
+      {
+        "ok": true,
+        "status": 200,
+        "total_s": 0.91,
+        "server_s": 0.857,
+        "audio_s": 5.035,
+        "text": "<en-in> Hello welcome to Ganas Please tell me how I can help you today",
+        "disallowed": false
+      }
+    ],
+    "total_s": {
+      "p50": 0.707,
+      "max": 0.918,
+      "p95": 0.918
+    },
+    "health_probes": [
+      {
+        "seconds": 0.002,
+        "ok": true
+      },
+      {
+        "seconds": 0.001,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "label": "STT HTTP / 8",
+    "requests": 8,
+    "success": 8,
+    "errors": [],
+    "wall_s": 1.967,
+    "results": [
+      {
+        "ok": true,
+        "status": 200,
+        "total_s": 1.418,
+        "server_s": 1.311,
+        "audio_s": 5.035,
+        "text": "<en-in> Hello welcome to Ganas Please tell me how I can help you today",
+        "disallowed": false
+      },
+      {
+        "ok": true,
+        "status": 200,
+        "total_s": 1.836,
+        "server_s": 1.737,
+        "audio_s": 5.035,
+        "text": "<en-in> Hello welcome to Ganas Please tell me how I can help you today",
+        "disallowed": false
+      },
+      {
+        "ok": true,
+        "status": 200,
+        "total_s": 0.52,
+        "server_s": 0.43,
+        "audio_s": 5.035,
+        "text": "<en-in> Hello welcome to Ganas Please tell me how I can help you today",
+        "disallowed": false
+      },
+      {
+        "ok": true,
+        "status": 200,
+        "total_s": 0.944,
+        "server_s": 0.862,
+        "audio_s": 5.035,
+        "text": "<en-in> Hello welcome to Ganas Please tell me how I can help you today",
+        "disallowed": false
+      },
+      {
+        "ok": true,
+        "status": 200,
+        "total_s": 1.81,
+        "server_s": 1.737,
+        "audio_s": 5.035,
+        "text": "<en-in> Hello welcome to Ganas Please tell me how I can help you today",
+        "disallowed": false
+      },
+      {
+        "ok": true,
+        "status": 200,
+        "total_s": 0.938,
+        "server_s": 0.874,
+        "audio_s": 5.035,
+        "text": "<en-in> Hello welcome to Ganas Please tell me how I can help you today",
+        "disallowed": false
+      },
+      {
+        "ok": true,
+        "status": 200,
+        "total_s": 1.365,
+        "server_s": 1.311,
+        "audio_s": 5.035,
+        "text": "<en-in> Hello welcome to Ganas Please tell me how I can help you today",
+        "disallowed": false
+      },
+      {
+        "ok": true,
+        "status": 200,
+        "total_s": 0.476,
+        "server_s": 0.43,
+        "audio_s": 5.035,
+        "text": "<en-in> Hello welcome to Ganas Please tell me how I can help you today",
+        "disallowed": false
+      }
+    ],
+    "total_s": {
+      "p50": 1.155,
+      "max": 1.836,
+      "p95": 1.836
+    },
+    "health_probes": [
+      {
+        "seconds": 0.001,
+        "ok": true
+      },
+      {
+        "seconds": 0.001,
+        "ok": true
+      },
+      {
+        "seconds": 0.001,
+        "ok": true
+      },
+      {
+        "seconds": 0.002,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "label": "Combined TTS / 4",
+    "requests": 4,
+    "success": 4,
+    "errors": [],
+    "wall_s": 6.007,
+    "results": [
+      {
+        "ok": true,
+        "first_s": 1.708,
+        "total_s": 4.622,
+        "audio_s": 4.608,
+        "underrun_s": 0
+      },
+      {
+        "ok": true,
+        "first_s": 1.924,
+        "total_s": 4.887,
+        "audio_s": 4.693,
+        "underrun_s": 0
+      },
+      {
+        "ok": true,
+        "first_s": 1.894,
+        "total_s": 4.413,
+        "audio_s": 4.523,
+        "underrun_s": 0
+      },
+      {
+        "ok": true,
+        "first_s": 1.921,
+        "total_s": 5.033,
+        "audio_s": 5.035,
+        "underrun_s": 0
+      }
+    ],
+    "first_s": {
+      "p50": 1.907,
+      "max": 1.924,
+      "p95": 1.924
+    },
+    "total_s": {
+      "p50": 4.755,
+      "max": 5.033,
+      "p95": 5.033
+    },
+    "underrun_s": {
+      "p50": 0.0,
+      "max": 0,
+      "p95": 0
+    }
+  },
+  {
+    "label": "Combined STT / 4",
+    "requests": 4,
+    "success": 4,
+    "errors": [],
+    "wall_s": 6.007,
+    "results": [
+      {
+        "ok": true,
+        "total_s": 5.557,
+        "post_audio_s": 0.438,
+        "queue_s": 0.0,
+        "infer_s": 0.437,
+        "text": "<en-in> Hello welcome to Ganas Please tell me how I can help you today",
+        "disallowed": false
+      },
+      {
+        "ok": true,
+        "total_s": 6.005,
+        "post_audio_s": 0.879,
+        "queue_s": 0.43,
+        "infer_s": 0.448,
+        "text": "<en-in> Hello welcome to Ganas Please tell me how I can help you today",
+        "disallowed": false
+      },
+      {
+        "ok": true,
+        "total_s": 6.006,
+        "post_audio_s": 0.879,
+        "queue_s": 0.442,
+        "infer_s": 0.436,
+        "text": "<en-in> Hello welcome to Ganas Please tell me how I can help you today",
+        "disallowed": false
+      },
+      {
+        "ok": true,
+        "total_s": 5.559,
+        "post_audio_s": 0.437,
+        "queue_s": 0.0,
+        "infer_s": 0.436,
+        "text": "<en-in> Hello welcome to Ganas Please tell me how I can help you today",
+        "disallowed": false
+      }
+    ],
+    "total_s": {
+      "p50": 5.782,
+      "max": 6.006,
+      "p95": 6.006
+    },
+    "post_audio_s": {
+      "p50": 0.658,
+      "max": 0.879,
+      "p95": 0.879
+    },
+    "queue_s": {
+      "p50": 0.215,
+      "max": 0.442,
+      "p95": 0.442
+    },
+    "infer_s": {
+      "p50": 0.436,
+      "max": 0.448,
+      "p95": 0.448
+    }
+  },
+  {
+    "label": "Combined TTS / 8",
+    "requests": 8,
+    "success": 8,
+    "errors": [],
+    "wall_s": 11.164,
+    "results": [
+      {
+        "ok": true,
+        "first_s": 3.12,
+        "total_s": 7.917,
+        "audio_s": 4.523,
+        "underrun_s": 1.368
+      },
+      {
+        "ok": true,
+        "first_s": 3.119,
+        "total_s": 8.1,
+        "audio_s": 4.523,
+        "underrun_s": 1.456
+      },
+      {
+        "ok": true,
+        "first_s": 3.141,
+        "total_s": 9.267,
+        "audio_s": 5.035,
+        "underrun_s": 2.189
+      },
+      {
+        "ok": true,
+        "first_s": 3.132,
+        "total_s": 8.101,
+        "audio_s": 4.523,
+        "underrun_s": 1.466
+      },
+      {
+        "ok": true,
+        "first_s": 3.127,
+        "total_s": 8.591,
+        "audio_s": 4.608,
+        "underrun_s": 1.846
+      },
+      {
+        "ok": true,
+        "first_s": 3.149,
+        "total_s": 7.028,
+        "audio_s": 4.437,
+        "underrun_s": 1.358
+      },
+      {
+        "ok": true,
+        "first_s": 3.107,
+        "total_s": 9.267,
+        "audio_s": 4.949,
+        "underrun_s": 2.248
+      },
+      {
+        "ok": true,
+        "first_s": 2.984,
+        "total_s": 9.227,
+        "audio_s": 4.779,
+        "underrun_s": 2.327
+      }
+    ],
+    "first_s": {
+      "p50": 3.123,
+      "max": 3.149,
+      "p95": 3.149
+    },
+    "total_s": {
+      "p50": 8.346,
+      "max": 9.267,
+      "p95": 9.267
+    },
+    "underrun_s": {
+      "p50": 1.656,
+      "max": 2.327,
+      "p95": 2.327
+    }
+  },
+  {
+    "label": "Combined STT / 8",
+    "requests": 8,
+    "success": 8,
+    "errors": [],
+    "wall_s": 11.164,
+    "results": [
+      {
+        "ok": true,
+        "total_s": 6.779,
+        "post_audio_s": 1.652,
+        "queue_s": 0.0,
+        "infer_s": 1.644,
+        "text": "<en-in> Hello welcome to Ganas Please tell me how I can help you today",
+        "disallowed": false
+      },
+      {
+        "ok": true,
+        "total_s": 10.127,
+        "post_audio_s": 4.987,
+        "queue_s": 4.267,
+        "infer_s": 0.698,
+        "text": "<en-in> Hello welcome to Ganas Please tell me how I can help you today",
+        "disallowed": false
+      },
+      {
+        "ok": true,
+        "total_s": 11.163,
+        "post_audio_s": 6.024,
+        "queue_s": 5.287,
+        "infer_s": 0.695,
+        "text": "<en-in> Hello welcome to Ganas Please tell me how I can help you today",
+        "disallowed": false
+      },
+      {
+        "ok": true,
+        "total_s": 10.469,
+        "post_audio_s": 5.329,
+        "queue_s": 4.613,
+        "infer_s": 0.69,
+        "text": "<en-in> Hello welcome to Ganas Please tell me how I can help you today",
+        "disallowed": false
+      },
+      {
+        "ok": true,
+        "total_s": 9.778,
+        "post_audio_s": 4.639,
+        "queue_s": 3.51,
+        "infer_s": 1.11,
+        "text": "<en-in> Hello welcome to Ganas Please tell me how I can help you today",
+        "disallowed": false
+      },
+      {
+        "ok": true,
+        "total_s": 8.671,
+        "post_audio_s": 3.531,
+        "queue_s": 0.0,
+        "infer_s": 3.522,
+        "text": "<en-in> Hello welcome to Ganas Please tell me how I can help you today",
+        "disallowed": false
+      },
+      {
+        "ok": true,
+        "total_s": 10.815,
+        "post_audio_s": 5.675,
+        "queue_s": 4.952,
+        "infer_s": 0.688,
+        "text": "<en-in> Hello welcome to Ganas Please tell me how I can help you today",
+        "disallowed": false
+      },
+      {
+        "ok": true,
+        "total_s": 9.428,
+        "post_audio_s": 4.289,
+        "queue_s": 1.616,
+        "infer_s": 2.657,
+        "text": "<en-in> Hello welcome to Ganas Please tell me how I can help you today",
+        "disallowed": false
+      }
+    ],
+    "total_s": {
+      "p50": 9.953,
+      "max": 11.163,
+      "p95": 11.163
+    },
+    "post_audio_s": {
+      "p50": 4.813,
+      "max": 6.024,
+      "p95": 6.024
+    },
+    "queue_s": {
+      "p50": 3.889,
+      "max": 5.287,
+      "p95": 5.287
+    },
+    "infer_s": {
+      "p50": 0.904,
+      "max": 3.522,
+      "p95": 3.522
+    }
+  }
+]
